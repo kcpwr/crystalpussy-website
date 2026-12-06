@@ -54,8 +54,6 @@
     padding: clamp(6px, 1.75vw, 10px);
     height: auto;
     display: block;
-    height: auto;
-    display: block;
     }
 
 .popup-text {
@@ -497,14 +495,25 @@ html {
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
 }
 
-/* Keeps floating text centered below the image wrapper boundaries */
-.lightbox-content-wrapper .caption-pill {
+/* Caption pill positioned below the image inside the lightbox */
+.lightbox-caption {
     position: absolute;
-    bottom: -40px; /* Pushes it safely below the image box */
+    bottom: clamp(12px, 4vh, 40px);
     left: 50%;
     transform: translateX(-50%);
     z-index: 3;
     pointer-events: auto;
+    max-width: 80vw;
+    text-align: center;
+    background-color: #D1A3B7;
+    color: #8FFF00;
+    padding: clamp(6px, 1.2vw, 10px) clamp(12px, 2vw, 18px);
+    border-radius: 30px;
+    font-size: clamp(0.75rem, 1vw, 0.9rem);
+    font-weight: 500;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    white-space: normal;
+    word-wrap: break-word;
 }
 
 #lightbox-vimeo-target {
@@ -1062,6 +1071,7 @@ html {
                 <span class="lightbox-close">&times;</span>
                 <img class="lightbox-img" src="" alt="Enlarged gallery presentation view">
                 <div id="lightbox-vimeo-target" class="lightbox-vimeo-holder"></div>
+                <div class="lightbox-caption caption-pill"></div>
             </div>
         
         
@@ -1692,6 +1702,7 @@ html {
       const lightbox = document.getElementById('lightbox');
       const lightboxImg = lightbox.querySelector('.lightbox-img');
       const lightboxVimeo = document.getElementById('lightbox-vimeo-target');
+      const lightboxCaption = lightbox.querySelector('.lightbox-caption'); // NEW
       const closeBtn = lightbox.querySelector('.lightbox-close');
       
       const prevBtn = lightbox.querySelector('.lightbox-prev');
@@ -1699,28 +1710,43 @@ html {
       
       let currentIndex = -1;
   
-      // Core content loading function based on active index position
       const loadContent = (index) => {
-          if (index < 0 || index >= galleryItems.length) return;
-          currentIndex = index;
-  
-          const activeItem = galleryItems[currentIndex];
-          const mediaSrc = activeItem.getAttribute('data-src');
-          const vimeoLink = activeItem.getAttribute('data-vimeo');
-  
-          // Clear stage elements cleanly
-          lightboxImg.src = '';
-          lightboxImg.style.display = 'none';
-          lightboxVimeo.innerHTML = '';
-  
-          if (vimeoLink) {
-              const videoId = vimeoLink.split('/').pop();
-              lightboxVimeo.innerHTML = `<iframe src="https://vimeo.com{videoId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-          } else if (mediaSrc) {
-              lightboxImg.src = mediaSrc;
-              lightboxImg.style.display = 'block';
-          }
-      };
+    if (index < 0 || index >= galleryItems.length) return;
+    currentIndex = index;
+
+    const activeItem = galleryItems[currentIndex];
+    const mediaSrc = activeItem.getAttribute('data-src');
+    const vimeoLink = activeItem.getAttribute('data-vimeo');
+
+    // Extract caption text from the gallery item
+    const captionElement = activeItem.querySelector('.caption-pill .description');
+    const captionText = captionElement ? captionElement.textContent.trim() : '';
+
+    // Update the lightbox caption
+    if (lightboxCaption) {
+        if (captionText) {
+            lightboxCaption.textContent = captionText;
+            lightboxCaption.style.display = 'block';
+        } else {
+            lightboxCaption.style.display = 'none';
+        }
+    }
+
+    // Clear stage elements cleanly
+    lightboxImg.src = '';
+    lightboxImg.style.display = 'none';
+    lightboxVimeo.innerHTML = '';
+
+    if (vimeoLink) {
+        const videoId = vimeoLink.split('/').pop();
+        lightboxVimeo.innerHTML = `<iframe src="https://vimeo.com/${videoId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        // Also hide the image when showing vimeo
+        lightboxImg.style.display = 'none';
+    } else if (mediaSrc) {
+        lightboxImg.src = mediaSrc;
+        lightboxImg.style.display = 'block';
+    }
+};
   
       // Index tracking loops
       const navigateNext = () => {
