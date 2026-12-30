@@ -1838,6 +1838,46 @@ html {
           if (e.key === 'ArrowLeft') navigatePrev();
       });
   });
+        // --- TOUCH SWIPE NAVIGATION ---
+        let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStartTime = 0;
+      const SWIPE_THRESHOLD = 50;      // minimum horizontal distance (px)
+      const SWIPE_MAX_TIME = 600;      // max duration for a swipe (ms)
+      const SWIPE_MAX_VERTICAL = 80;   // ignore mostly-vertical drags
+
+      const onTouchStart = (e) => {
+          if (!lightbox.classList.contains('active')) return;
+          // Don't hijack touches on the Vimeo iframe (user may be scrubbing/clicking controls)
+          if (e.target.closest('#lightbox-vimeo-target iframe')) return;
+          const t = e.changedTouches[0];
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          touchStartTime = Date.now();
+      };
+
+      const onTouchEnd = (e) => {
+          if (!lightbox.classList.contains('active')) return;
+          if (e.target.closest('#lightbox-vimeo-target iframe')) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - touchStartX;
+          const dy = t.clientY - touchStartY;
+          const dt = Date.now() - touchStartTime;
+
+          // Must be a quick, mostly-horizontal swipe
+          if (dt > SWIPE_MAX_TIME) return;
+          if (Math.abs(dx) < SWIPE_THRESHOLD) return;
+          if (Math.abs(dy) > SWIPE_MAX_VERTICAL) return;
+
+          if (dx < 0) {
+              navigateNext();   // swipe left → next
+          } else {
+              navigatePrev();   // swipe right → previous
+          }
+      };
+
+      lightbox.addEventListener('touchstart', onTouchStart, { passive: true });
+      lightbox.addEventListener('touchend', onTouchEnd, { passive: true });
 </script>
 
     
