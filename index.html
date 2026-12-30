@@ -584,17 +584,29 @@ html {
     transform: translateY(-50%);
     color: #ffffff;
     background-color: transparent;
-    font-size: clamp(1.75rem, 3.25vw, 3.5rem);
-    padding: 12px 12px;
+
+    /* --- make it a perfect circle --- */
+    width: clamp(44px, 5vw, 72px);
+    height: clamp(44px, 5vw, 72px);
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+
+    /* --- text --- */
+    font-size: clamp(1.25rem, 2.5vw, 2.5rem);
+
     cursor: pointer;
     user-select: none;
     z-index: 10002;
-    border-radius: 50px;
     transition: all 0.2s ease;
     pointer-events: auto;
     border: none;
     outline: none;
     -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
 }
 
 @media (hover: hover) {
