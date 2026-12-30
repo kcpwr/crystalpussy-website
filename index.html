@@ -1739,7 +1739,7 @@ html {
       const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
       const lightbox = document.getElementById('lightbox');
       const lightboxImg = lightbox.querySelector('.lightbox-img');
-      const lightboxVimeo = document.getElementById('lightbox-vimeo-target');
+      const lightboxVimeo = lightbox.querySelector('#lightbox-vimeo-target');
       const lightboxCaption = lightbox.querySelector('.lightbox-caption');
       const closeBtn = lightbox.querySelector('.lightbox-close');
       
@@ -1771,8 +1771,6 @@ html {
         }
 
         // Clear stage elements cleanly
-        // Remove src attribute entirely (not just set to '') so the
-        // img takes zero layout space and no broken-icon is rendered.
         lightboxImg.removeAttribute('src');
         lightboxVimeo.innerHTML = '';
 
@@ -1787,13 +1785,13 @@ html {
       // Index tracking loops
       const navigateNext = () => {
           let nextIdx = currentIndex + 1;
-          if (nextIdx >= galleryItems.length) nextIdx = 0; // Loops back cleanly to the first photo
+          if (nextIdx >= galleryItems.length) nextIdx = 0;
           loadContent(nextIdx);
       };
   
       const navigatePrev = () => {
           let prevIdx = currentIndex - 1;
-          if (prevIdx < 0) prevIdx = galleryItems.length - 1; // Loops back cleanly to the last photo
+          if (prevIdx < 0) prevIdx = galleryItems.length - 1;
           loadContent(prevIdx);
       };
   
@@ -1837,9 +1835,9 @@ html {
           if (e.key === 'ArrowRight') navigateNext();
           if (e.key === 'ArrowLeft') navigatePrev();
       });
-  });
-        // --- TOUCH SWIPE NAVIGATION ---
-        let touchStartX = 0;
+
+      // --- TOUCH SWIPE NAVIGATION ---
+      let touchStartX = 0;
       let touchStartY = 0;
       let touchStartTime = 0;
       const SWIPE_THRESHOLD = 50;      // minimum horizontal distance (px)
@@ -1878,6 +1876,8 @@ html {
 
       lightbox.addEventListener('touchstart', onTouchStart, { passive: true });
       lightbox.addEventListener('touchend', onTouchEnd, { passive: true });
+
+  });
 </script>
 
     
