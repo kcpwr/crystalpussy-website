@@ -436,6 +436,9 @@ html {
     pointer-events: none;
     transition: opacity 0.3s ease;
     z-index: 10000;
+
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
 }
 
 .lightbox-overlay.active {
@@ -614,6 +617,48 @@ html {
 
 .lightbox-prev { left: 24px; }
 .lightbox-next { right: 24px; }
+
+/* --- Mobile swipe hint --- */
+.lightbox-hint {
+    position: absolute;
+    bottom: clamp(56px, 8vh, 96px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #8FFF00;
+    font-size: clamp(0.75rem, 1vw, 0.9rem);
+    font-weight: 500;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 4;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.lightbox-hint.show { opacity: 1; }
+
+.lightbox-hint .hint-arrow {
+    font-size: 1.2em;
+    animation: hintPulse 1.4s ease-in-out infinite;
+}
+.lightbox-hint .hint-arrow:first-child { animation-delay: 0s; }
+.lightbox-hint .hint-arrow:last-child  { animation-delay: 0.2s; }
+
+@keyframes hintPulse {
+    0%, 100% { opacity: 0.4; transform: translateX(0); }
+    50%      { opacity: 1;   transform: translateX(3px); }
+}
+
+/* Hide the hint on desktop where arrows are visible */
+@media (min-width: 601px) {
+    .lightbox-hint { display: none; }
+}
 
 @media (max-width: 600px) {
     .lightbox-arrow { display: none; }
@@ -1090,6 +1135,11 @@ html {
                 <img class="lightbox-img" src="" alt="Enlarged gallery presentation view">
                 <div id="lightbox-vimeo-target" class="lightbox-vimeo-holder"></div>
                 <div class="lightbox-caption caption-pill"></div>
+                <div class="lightbox-hint" aria-hidden="true">
+                    <span class="hint-arrow">‹</span>
+                    <span class="hint-text">Swipe to browse</span>
+                    <span class="hint-arrow">›</span>
+                </div>
             </div>
         
         
@@ -1739,12 +1789,46 @@ html {
       const lightboxImg = lightbox.querySelector('.lightbox-img');
       const lightboxVimeo = lightbox.querySelector('#lightbox-vimeo-target');
       const lightboxCaption = lightbox.querySelector('.lightbox-caption');
+      const lightboxHint = lightbox.querySelector('.lightbox-hint');
       const closeBtn = lightbox.querySelector('.lightbox-close');
       
       const prevBtn = lightbox.querySelector('.lightbox-prev');
       const nextBtn = lightbox.querySelector('.lightbox-next');
       
       let currentIndex = -1;
+      let hintTimer = null;
+
+      // --- HINT: show once per session on first open ---
+      const showHintOnce = () => {
+          if (!lightboxHint) return;
+          if (sessionStorage.getItem('lightboxHintShown')) return;
+          lightboxHint.classList.add('show');
+          hintTimer = setTimeout(() => {
+              lightboxHint.classList.remove('show');
+              sessionStorage.setItem('lightboxHintShown', 'true');
+          }, 2200);
+      };
+
+      const hideHint = () => {
+          if (!lightboxHint) return;
+          lightboxHint.classList.remove('show');
+          sessionStorage.setItem('lightboxHintShown', 'true');
+          if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+      };
+
+      // --- NUDGE: subtle one-time motion cue on first open ---
+      const nudgeOnce = () => {
+          if (!lightboxImg) return;
+          if (sessionStorage.getItem('lightboxNudgeShown')) return;
+          if (lightboxImg.style.display === 'none' || !lightboxImg.getAttribute('src')) return;
+          lightboxImg.animate(
+              [{ transform: 'translateX(0)' },
+               { transform: 'translateX(-14px)' },
+               { transform: 'translateX(0)' }],
+              { duration: 500, easing: 'ease-in-out' }
+          );
+          sessionStorage.setItem('lightboxNudgeShown', 'true');
+      };
   
       const loadContent = (index) => {
         if (index < 0 || index >= galleryItems.length) return;
@@ -1754,11 +1838,9 @@ html {
         const mediaSrc = activeItem.getAttribute('data-src');
         const vimeoLink = activeItem.getAttribute('data-vimeo');
 
-        // Extract caption text from the gallery item
         const captionElement = activeItem.querySelector('.caption-pill .description');
         const captionText = captionElement ? captionElement.textContent.trim() : '';
 
-        // Update the lightbox caption
         if (lightboxCaption) {
             if (captionText) {
                 lightboxCaption.textContent = captionText;
@@ -1768,7 +1850,6 @@ html {
             }
         }
 
-        // Clear stage elements cleanly
         lightboxImg.removeAttribute('src');
         lightboxVimeo.innerHTML = '';
 
@@ -1778,22 +1859,24 @@ html {
         } else if (mediaSrc) {
             lightboxImg.src = mediaSrc;
         }
+
+        nudgeOnce();
       };
   
-      // Index tracking loops
       const navigateNext = () => {
+          hideHint();
           let nextIdx = currentIndex + 1;
           if (nextIdx >= galleryItems.length) nextIdx = 0;
           loadContent(nextIdx);
       };
   
       const navigatePrev = () => {
+          hideHint();
           let prevIdx = currentIndex - 1;
           if (prevIdx < 0) prevIdx = galleryItems.length - 1;
           loadContent(prevIdx);
       };
   
-      // Bind item click listeners
       galleryItems.forEach((item, index) => {
           item.addEventListener('click', (e) => {
               if (e.target.closest('.vimeo-badge')) return;
@@ -1801,12 +1884,14 @@ html {
               
               lightbox.classList.add('active');
               lightbox.setAttribute('aria-hidden', 'false');
-              document.body.style.overflow = 'hidden'; 
+              document.body.style.overflow = 'hidden';
+
+              showHintOnce();
           });
       });
   
-      // Close functionality
       const deactivateLightbox = () => {
+          hideHint();
           lightbox.classList.remove('active');
           lightbox.setAttribute('aria-hidden', 'true');
           lightboxVimeo.innerHTML = '';
@@ -1814,7 +1899,6 @@ html {
           document.body.style.overflow = ''; 
       };
   
-      // Bind Navigation Button Actions
       if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); navigateNext(); });
       if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); navigatePrev(); });
       if (closeBtn) closeBtn.addEventListener('click', deactivateLightbox);
@@ -1825,7 +1909,6 @@ html {
           }
       });
   
-      // Keyboard Arrow and Escape Handlers
       document.addEventListener('keydown', (e) => {
           if (!lightbox || !lightbox.classList.contains('active')) return;
           
@@ -1838,14 +1921,14 @@ html {
       let touchStartX = 0;
       let touchStartY = 0;
       let touchStartTime = 0;
-      const SWIPE_THRESHOLD = 50;      // minimum horizontal distance (px)
-      const SWIPE_MAX_TIME = 600;      // max duration for a swipe (ms)
-      const SWIPE_MAX_VERTICAL = 80;   // ignore mostly-vertical drags
+      const SWIPE_THRESHOLD = 50;
+      const SWIPE_MAX_TIME = 600;
+      const SWIPE_MAX_VERTICAL = 80;
 
       const onTouchStart = (e) => {
           if (!lightbox.classList.contains('active')) return;
-          // Don't hijack touches on the Vimeo iframe (user may be scrubbing/clicking controls)
           if (e.target.closest('#lightbox-vimeo-target iframe')) return;
+          hideHint();
           const t = e.changedTouches[0];
           touchStartX = t.clientX;
           touchStartY = t.clientY;
@@ -1860,15 +1943,14 @@ html {
           const dy = t.clientY - touchStartY;
           const dt = Date.now() - touchStartTime;
 
-          // Must be a quick, mostly-horizontal swipe
           if (dt > SWIPE_MAX_TIME) return;
           if (Math.abs(dx) < SWIPE_THRESHOLD) return;
           if (Math.abs(dy) > SWIPE_MAX_VERTICAL) return;
 
           if (dx < 0) {
-              navigateNext();   // swipe left → next
+              navigateNext();
           } else {
-              navigatePrev();   // swipe right → previous
+              navigatePrev();
           }
       };
 
