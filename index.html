@@ -577,55 +577,29 @@ html {
     }
 }
 
-/* Perfectly round, smaller arrow button */
+/* FIX: Changed to position: fixed so they never push the image aside */
 .lightbox-arrow {
     position: fixed;
     top: 50%;
     transform: translateY(-50%);
     color: #ffffff;
     background-color: transparent;
-
-    width: clamp(36px, 4vw, 52px);
-    height: clamp(36px, 4vw, 52px);
-    padding: 0;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
+    font-size: clamp(1.75rem, 3.25vw, 3.5rem);
+    padding: 12px 20px;
     cursor: pointer;
     user-select: none;
     z-index: 10002;
+    border-radius: 50px;
     transition: all 0.2s ease;
     pointer-events: auto;
     border: none;
     outline: none;
     -webkit-tap-highlight-color: transparent;
-    flex-shrink: 0;
 }
 
-/* CSS-drawn chevron — no font metrics, so centering is exact */
-.chevron {
-    display: block;
-    width: 28%;
-    height: 28%;
-    border-top: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-    box-sizing: border-box;
-}
-
-.chevron-left {
-    transform: translateX(10%) rotate(-135deg);
-}
-
-.chevron-right {
-    transform: translateX(-10%) rotate(45deg);
-}
-
-/* Hover / active glow on the circle */
 @media (hover: hover) {
     .lightbox-arrow:hover {
-        color: #8FFF00;
+        color: #ffffff;
         background-color: #8FFF0080;
         box-shadow: 0 0 15px rgba(143, 255, 0, 1);
     }
@@ -635,17 +609,22 @@ html {
     color: #8FFF00;
     background-color: #8FFF0080;
     box-shadow: 0 0 15px rgba(143, 255, 0, 1);
-    transform: translateY(-50%) scale(0.95);
+    transform: translateY(-50%) scale(0.95); 
 }
 
 .lightbox-prev { left: 24px; }
 .lightbox-next { right: 24px; }
 
-/* Mobile: drop the padding override, keep only background + edge offsets */
 @media (max-width: 600px) {
-    .lightbox-arrow { background: rgba(0, 0, 0, 0.6); }
+    .lightbox-arrow { padding: 8px 16px; background: rgba(0, 0, 0, 0.6); }
     .lightbox-prev { left: 8px; }
     .lightbox-next { right: 8px; }
+    .lightbox-content-wrapper { width: 95vw; height: 60vh; }
+    .lightbox-img, 
+    .lightbox-content-wrapper .media-container img { 
+        max-width: 95vw; 
+        max-height: 55vh; 
+    }
 }
 
 
@@ -1103,11 +1082,10 @@ html {
             </div>
         </section>
         
+        
         <div id="lightbox" class="lightbox-overlay" aria-hidden="true">
 
-            <button class="lightbox-arrow lightbox-prev" aria-label="Previous image">
-                <span class="chevron chevron-left"></span>
-            </button>
+            <button class="lightbox-arrow lightbox-prev" aria-label="Previous image">&#10094;</button>
             
             <div class="lightbox-content-wrapper">
                 <span class="lightbox-close">&times;</span>
@@ -1116,9 +1094,8 @@ html {
                 <div class="lightbox-caption caption-pill"></div>
             </div>
         
-            <button class="lightbox-arrow lightbox-next" aria-label="Next image">
-                <span class="chevron chevron-right"></span>
-            </button>
+        
+            <button class="lightbox-arrow lightbox-next" aria-label="Next image">&#10095;</button>
         </div>
 
                     <section id="Art" class="art-gallery-section">
