@@ -517,6 +517,15 @@ html {
     white-space: normal;
     word-wrap: break-word;
 }
+@media (max-width: 600px) {
+    .lightbox-caption {
+        position: fixed;
+        bottom: clamp(16px, 4vh, 32px);
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 90vw;
+    }
+}
 
 #lightbox-vimeo-target {
     width: 100%;
