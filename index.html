@@ -531,7 +531,27 @@ html {
     max-height: 562px;
     border: none;
 }
+#lightbox-vimeo-target:empty {
+    display: none;
+    width: 0;
+    height: 0;
+}
 
+#lightbox-vimeo-target:not(:empty) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+}
+
+.lightbox-img[src=""],
+.lightbox-img:not([src]) {
+    display: none;
+}
 /* FIX: Changed to position: fixed so it never pushes the image aside */
 .lightbox-close {
     position: fixed;
@@ -1720,7 +1740,7 @@ html {
       const lightbox = document.getElementById('lightbox');
       const lightboxImg = lightbox.querySelector('.lightbox-img');
       const lightboxVimeo = document.getElementById('lightbox-vimeo-target');
-      const lightboxCaption = lightbox.querySelector('.lightbox-caption'); // NEW
+      const lightboxCaption = lightbox.querySelector('.lightbox-caption');
       const closeBtn = lightbox.querySelector('.lightbox-close');
       
       const prevBtn = lightbox.querySelector('.lightbox-prev');
@@ -1729,42 +1749,40 @@ html {
       let currentIndex = -1;
   
       const loadContent = (index) => {
-    if (index < 0 || index >= galleryItems.length) return;
-    currentIndex = index;
+        if (index < 0 || index >= galleryItems.length) return;
+        currentIndex = index;
 
-    const activeItem = galleryItems[currentIndex];
-    const mediaSrc = activeItem.getAttribute('data-src');
-    const vimeoLink = activeItem.getAttribute('data-vimeo');
+        const activeItem = galleryItems[currentIndex];
+        const mediaSrc = activeItem.getAttribute('data-src');
+        const vimeoLink = activeItem.getAttribute('data-vimeo');
 
-    // Extract caption text from the gallery item
-    const captionElement = activeItem.querySelector('.caption-pill .description');
-    const captionText = captionElement ? captionElement.textContent.trim() : '';
+        // Extract caption text from the gallery item
+        const captionElement = activeItem.querySelector('.caption-pill .description');
+        const captionText = captionElement ? captionElement.textContent.trim() : '';
 
-    // Update the lightbox caption
-    if (lightboxCaption) {
-        if (captionText) {
-            lightboxCaption.textContent = captionText;
-            lightboxCaption.style.display = 'block';
-        } else {
-            lightboxCaption.style.display = 'none';
+        // Update the lightbox caption
+        if (lightboxCaption) {
+            if (captionText) {
+                lightboxCaption.textContent = captionText;
+                lightboxCaption.style.display = 'block';
+            } else {
+                lightboxCaption.style.display = 'none';
+            }
         }
-    }
 
-    // Clear stage elements cleanly
-    lightboxImg.src = '';
-    lightboxImg.style.display = 'none';
-    lightboxVimeo.innerHTML = '';
+        // Clear stage elements cleanly
+        // Remove src attribute entirely (not just set to '') so the
+        // img takes zero layout space and no broken-icon is rendered.
+        lightboxImg.removeAttribute('src');
+        lightboxVimeo.innerHTML = '';
 
-    if (vimeoLink) {
-        const videoId = vimeoLink.split('/').pop();
-        lightboxVimeo.innerHTML = `<iframe src="https://vimeo.com/${videoId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-        // Also hide the image when showing vimeo
-        lightboxImg.style.display = 'none';
-    } else if (mediaSrc) {
-        lightboxImg.src = mediaSrc;
-        lightboxImg.style.display = 'block';
-    }
-};
+        if (vimeoLink) {
+            const videoId = vimeoLink.split('/').pop();
+            lightboxVimeo.innerHTML = `<iframe src="https://vimeo.com/${videoId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        } else if (mediaSrc) {
+            lightboxImg.src = mediaSrc;
+        }
+      };
   
       // Index tracking loops
       const navigateNext = () => {
@@ -1796,6 +1814,7 @@ html {
           lightbox.classList.remove('active');
           lightbox.setAttribute('aria-hidden', 'true');
           lightboxVimeo.innerHTML = '';
+          lightboxImg.removeAttribute('src');
           document.body.style.overflow = ''; 
       };
   
@@ -1819,7 +1838,7 @@ html {
           if (e.key === 'ArrowLeft') navigatePrev();
       });
   });
-  </script>
+</script>
 
     
 
